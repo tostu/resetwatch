@@ -46,6 +46,30 @@ describe('slugs', () => {
 	it('eventSlug adds month and year', () => {
 		expect(eventSlug('Taking Reign', Date.UTC(2026, 10, 3, 19))).toBe('taking-reign-november-2026');
 	});
+	it('a second run in the same month gets its own page, the first keeps its slug', () => {
+		const twice = {
+			events: [
+				{
+					kind: 'event',
+					name: 'Loot Hunt',
+					starts_at: '2026-07-10T00:00:00Z',
+					ends_at: '2026-07-13T23:59:59Z'
+				},
+				{
+					kind: 'event',
+					name: 'Loot Hunt',
+					starts_at: '2026-07-31T00:00:00Z',
+					ends_at: '2026-08-03T23:59:59Z'
+				}
+			]
+		};
+		expect(buildEventPages(twice).map((p) => p.slug)).toEqual([
+			'loot-hunt-july-31-2026',
+			'loot-hunt-july-2026'
+		]);
+		// Midnight-UTC dates are calendar days, not 8 PM ET the day before.
+		expect(buildEventPages(twice)[1].startsAt).toBe(Date.UTC(2026, 6, 10, 18));
+	});
 });
 
 describe('buildEventPages', () => {

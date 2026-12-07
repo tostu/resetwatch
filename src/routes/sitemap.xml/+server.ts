@@ -2,6 +2,7 @@ import { ABOUT_MODIFIED, CONTACT_MODIFIED, DATA_MODIFIED, absolute } from '../..
 import { SEASON_PAGES } from '../../lib/season-pages';
 import { ZONE_PAGES } from '../../lib/zones';
 import { eventPages } from '../../lib/event-pages';
+import { seasonByIndex } from '../../lib/resets';
 
 export const prerender = true;
 
@@ -13,12 +14,24 @@ export const prerender = true;
  * build date.
  */
 const day = (iso: string) => iso.slice(0, 10);
+
+/**
+ * A page about something that is over stopped changing when it ended (it flipped to "ended" then),
+ * so its lastmod is the end, not the latest data bake. Only running or upcoming items take
+ * DATA_MODIFIED. Without this every page shared one date and Google would ignore lastmod.
+ */
+const BUILT = Date.now();
+const settled = (end: number) => (end <= BUILT ? new Date(end).toISOString() : DATA_MODIFIED);
+
 const PATHS: [path: string, lastmod?: string][] = [
 	['/', DATA_MODIFIED],
 	['/seasons', DATA_MODIFIED],
-	...SEASON_PAGES.map((s): [string, string] => [`/seasons/${s.slug}`, DATA_MODIFIED]),
+	...SEASON_PAGES.map((s): [string, string] => [
+		`/seasons/${s.slug}`,
+		settled(seasonByIndex(s.index).end)
+	]),
 	['/events', DATA_MODIFIED],
-	...eventPages().map((e): [string, string] => [`/events/${e.slug}`, DATA_MODIFIED]),
+	...eventPages().map((e): [string, string] => [`/events/${e.slug}`, settled(e.endsAt)]),
 	['/calendar', DATA_MODIFIED],
 	['/reset-time'],
 	...ZONE_PAGES.map((z): [string] => [`/reset-time/${z.slug}`]),

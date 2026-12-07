@@ -65,6 +65,12 @@
 	/** Where the next reset sits on the track: the end of the current week, 0..1. */
 	const markerPos = $derived(season.week / season.weeks);
 
+	/**
+	 * Only the first FAQ entries live here; the rest are on /faq. Showing all of them made /faq a
+	 * near copy of the home page. The JSON-LD uses the same count so it matches what is visible.
+	 */
+	const HOME_FAQS = 3;
+
 	const AT_RESET = [
 		{ name: 'Weekly challenges', text: 'New challenge set, progress starts at zero.' },
 		{ name: 'Item shop', text: 'Featured bundles and sales rotate.' },
@@ -97,7 +103,7 @@
 	<meta name="twitter:title" content={HOME_TITLE} />
 	<meta name="twitter:description" content={HOME_DESCRIPTION} />
 	{@html jsonLdScript(websiteJsonLd())}
-	{@html jsonLdScript(faqJsonLd())}
+	{@html jsonLdScript(faqJsonLd(HOME_FAQS))}
 </svelte:head>
 
 <div class="page">
@@ -275,7 +281,7 @@
 			<a class="more" href={resolve('/faq')}>Full FAQ →</a>
 		</div>
 		<div class="faq">
-			{#each FAQS as f (f.q)}
+			{#each FAQS.slice(0, HOME_FAQS) as f (f.q)}
 				<details class="qa">
 					<summary class="q">
 						<span>{f.q}</span>

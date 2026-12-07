@@ -2,13 +2,21 @@
 import {
 	bakedEvents,
 	detailsOf,
+	eventSlugs,
 	eventWindow,
 	seasonAt,
 	type BakedEvents,
 	type EventDetails
 } from './resets';
-import { eventSlug } from './slug';
-import { longDate, resetClock } from './season-pages';
+import { longDate, resetClock, shortDate } from './season-pages';
+
+/** True when the event name already carries the brand (`Overwatch x EVE Protocol`). */
+export const namesOverwatch = (name: string) => /^overwatch\b/i.test(name.trim());
+
+/** `Overwatch Taking Reign`, but `Overwatch x EVE Protocol` stays as it is. */
+export function brandedName(name: string): string {
+	return namesOverwatch(name) ? name : `Overwatch ${name}`;
+}
 
 const DAY = 86_400_000;
 
@@ -30,11 +38,12 @@ export type EventPhase = 'upcoming' | 'live' | 'ended';
  */
 export function buildEventPages(data: BakedEvents): EventPage[] {
 	const bySlug = new Map<string, EventPage>();
+	const slugs = eventSlugs(data);
 	for (const e of data.events) {
 		if (e.kind !== 'event' || !e.name || !e.ends_at) continue;
 		const { startsAt, endsAt } = eventWindow(e.starts_at, e.ends_at);
 		if (Number.isNaN(endsAt)) continue;
-		const slug = eventSlug(e.name, startsAt ?? endsAt);
+		const slug = slugs.get(e)!;
 		const page: EventPage = { slug, name: e.name, startsAt, endsAt, details: detailsOf(e) };
 		const prev = bySlug.get(slug);
 		if (!prev || (!prev.details && page.details)) bySlug.set(slug, page);
@@ -69,12 +78,29 @@ export function endsWithSeason(p: EventPage): boolean {
 const ET = 'America/New_York';
 
 /**
- * `Overwatch Taking Reign: End Date & Countdown | Resetwatch`; upcoming events lead with the
- * start date, since that is what people search for before it begins.
+ * `Overwatch Taking Reign End Date: Dec 8, 2026 · Countdown | Resetwatch`; upcoming events lead
+ * with the start date, since that is what people search for before it begins. The date sits in
+ * the title so the search result already answers the question.
  */
 export function eventTitle(p: EventPage, now: number): string {
-	const what = eventPhase(p, now) === 'upcoming' ? 'Start Date' : 'End Date';
-	return `Overwatch ${p.name}: ${what} & Countdown | Resetwatch`;
+	const upcoming = eventPhase(p, now) === 'upcoming' && p.startsAt !== undefined;
+	const what = upcoming ? 'Start Date' : 'End Date';
+	const date = shortDate(upcoming ? p.startsAt! : p.endsAt);
+	return `${brandedName(p.name)} ${what}: ${date} · Countdown | Resetwatch`;
+}
+
+/**
+ * `/events` meta description: names what is live now and when it ends, then the generic pitch.
+ * Up to two live events keep it under the ~160 characters a result shows.
+ */
+export function eventsHubDescription(pages: EventPage[], now: number, fallback: string): string {
+	const live = pages
+		.filter((p) => eventPhase(p, now) === 'live')
+		.sort((a, b) => a.endsAt - b.endsAt)
+		.slice(0, 2);
+	if (!live.length) return fallback;
+	const list = live.map((p) => `${p.name} (ends ${shortDate(p.endsAt, false)})`).join(', ');
+	return `Live now in Overwatch: ${list}. Countdowns for every current and upcoming event and season, in your local time.`;
 }
 
 /** Summaries come without a final stop; meta descriptions should end like a sentence. */
@@ -84,7 +110,7 @@ export function eventDescription(p: EventPage): string {
 	const end = longDate(p.endsAt, ET);
 	const range =
 		p.startsAt !== undefined ? `runs from ${longDate(p.startsAt, ET)} to ${end}` : `ends ${end}`;
-	const base = `Overwatch ${p.name} ${range}. Live countdown in your local time`;
+	const base = `${brandedName(p.name)} ${range}. Live countdown in your local time`;
 	return p.details?.summary
 		? `${base}. ${sentence(p.details.summary)}`
 		: `${base}, with a link to the official post.`;
@@ -114,7 +140,7 @@ export function eventJsonLd(p: EventPage, pageUrl: string, image: string) {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'Event',
-		name: `Overwatch: ${p.name}`,
+		name: namesOverwatch(p.name) ? p.name : `Overwatch: ${p.name}`,
 		description: p.details?.summary ?? eventDescription(p),
 		...(p.startsAt !== undefined && { startDate: new Date(p.startsAt).toISOString() }),
 		endDate: new Date(p.endsAt).toISOString(),

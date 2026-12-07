@@ -46,7 +46,7 @@
 		<div>
 			<dt>Weekly resets before it ends</dt>
 			<dd class:pending={!clock.ready}>
-				{resetsLeft}<small
+				{resetsLeft}&#32;<small
 					>{resetsLeft === 1
 						? 'one more weekly set'
 						: resetsLeft

@@ -20,8 +20,11 @@
 		seasonTitle,
 		seasonDescription,
 		startAnswer,
-		endAnswer
+		endAnswer,
+		longDate,
+		PRESS_NOTES
 	} from '../../../lib/season-pages';
+	import Freshness from '#lib/components/Freshness.svelte';
 	import { breadcrumbJsonLd, jsonLdScript } from '../../../lib/seo';
 	import { displayZone } from '../../../lib/timezone.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
@@ -90,6 +93,9 @@
 	);
 	const hasIcs = $derived(feedSeasons(Date.now()).some((s) => s.index === d.season.index));
 	const left = (ms: number) => coarse(ms).toLowerCase();
+	/** Sourced press reports while the official post is missing; dropped once the season is over. */
+	const press = $derived(phase === 'ended' ? undefined : PRESS_NOTES[data.slug]);
+	const pressAsOf = $derived(press ? longDate(Date.parse(press.asOf), 'UTC') : '');
 	const prevSlug = $derived(d.prev ? seasonSlug(d.prev) : undefined);
 	const nextSlug = $derived(seasonSlug(d.next));
 </script>
@@ -127,7 +133,7 @@
 		title={d.season.label}
 		subtitle={phase === 'ended' ? 'SEASON ENDED' : d.season.title?.toUpperCase()}
 		srPrefix="Overwatch"
-		srSuffix="Start &amp; End Date"
+		srSuffix={d.season.title ? `(${d.season.title}) Start & End Date` : 'Start & End Date'}
 		ms={phase === 'ended' ? undefined : remaining}
 		msLabel={phase === 'upcoming' ? 'STARTS IN' : 'ENDS IN'}
 	/>
@@ -179,6 +185,25 @@
 							battle pass) in the run-up to launch. Once it is out, the summary and a link to the
 							post show up here by themselves.
 						</p>
+						{#if press}
+							<h3>What we know so far</h3>
+							<ul class="press">
+								{#each press.notes as n (n.text)}
+									<li>
+										{n.text}
+										<!-- eslint-disable svelte/no-navigation-without-resolve -- external URL -->
+										<a class="src" href={n.source.url} target="_blank" rel="noopener"
+											>{n.source.name} ↗</a
+										>
+										<!-- eslint-enable svelte/no-navigation-without-resolve -->
+									</li>
+								{/each}
+							</ul>
+							<p class="small">
+								Press reports as of {pressAsOf}, not official announcements. They can change before
+								launch.
+							</p>
+						{/if}
 					{/if}
 				</section>
 			{/if}
@@ -253,6 +278,7 @@
 			</section>
 
 			<section>
+				{#if phase !== 'ended'}<Freshness />{/if}
 				<p class="small">
 					{d.page.confirmed && d.endConfirmed
 						? "Season dates follow press reports of Blizzard's announced schedule."
@@ -307,5 +333,15 @@
 	}
 	.ev-when {
 		font-size: 15px;
+	}
+	.press {
+		padding-left: 20px;
+	}
+	.press li {
+		margin-block: 8px;
+	}
+	.src {
+		font-size: 14px;
+		white-space: nowrap;
 	}
 </style>

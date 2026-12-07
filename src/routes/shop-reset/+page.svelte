@@ -8,11 +8,14 @@
 	import PageHero from '#lib/components/PageHero.svelte';
 	import ZoneTable from '#lib/components/ZoneTable.svelte';
 
-	const TITLE = 'When Does the Overwatch Shop Reset? Countdown & Time | Resetwatch';
+	const TITLE = 'When Does the Overwatch Shop Reset? Tue 11 AM PT / 2 PM ET | Resetwatch';
 	const DESCRIPTION =
 		'The Overwatch shop rotates at the weekly reset, every Tuesday at 2 PM ET / 11 AM PT. Live countdown in your time zone, plus the shop sales and collections running right now.';
 	const ANSWER =
 		'The Overwatch shop rotates at the weekly reset, every Tuesday at 11 AM Pacific Time / 2 PM Eastern Time (19:00 UTC in US winter, 18:00 UTC in US summer). Some bundles show their own timer in the shop; that timer is the final word for them.';
+	const OTHER_TIMES_Q = 'Why do other sites list a different shop reset time?';
+	const OTHER_TIMES_A =
+		'Guides quote different hours, for example 12 PM PDT or 1 PM EST. Resetwatch uses the weekly reset that seasons, events and patches launch at: Tuesday 11 AM PT / 2 PM ET. It moves with US daylight saving time, so in UTC it is 19:00 in US winter and 18:00 in US summer. If a guide gives another hour, check when it was written, and check the timer in the in-game shop: that is the final word.';
 
 	$effect(() => clock.start());
 
@@ -42,6 +45,11 @@
 				'@type': 'Question',
 				name: 'When does the Overwatch shop reset?',
 				acceptedAnswer: { '@type': 'Answer', text: ANSWER }
+			},
+			{
+				'@type': 'Question',
+				name: OTHER_TIMES_Q,
+				acceptedAnswer: { '@type': 'Answer', text: OTHER_TIMES_A }
 			}
 		]
 	})}
@@ -105,6 +113,11 @@
 				Picked from the <a href={resolve('/events')}>events list</a> by name, so a sale with an unusual
 				name can be missing.
 			</p>
+		</section>
+
+		<section aria-labelledby="other">
+			<h2 id="other">{OTHER_TIMES_Q}</h2>
+			<p>{OTHER_TIMES_A}</p>
 		</section>
 
 		<section aria-labelledby="zones">

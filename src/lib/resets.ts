@@ -98,8 +98,13 @@ export function bakedEvents(): BakedEvents {
  * Returns NaN for unparseable input.
  */
 /** Date-only (`YYYY-MM-DD`) means noon ET-ish on that day; anything else is parsed as an instant. */
+/**
+ * The ingest also writes plain dates as `T00:00:00Z` (start) or `T23:59:59Z` (end). Read literally,
+ * midnight UTC is 8 PM ET the day before and would snap a day early (Loot Hunt "July 10" became
+ * July 9), so these two clock times count as date-only too.
+ */
 function toInstant(input: string): number {
-	const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input);
+	const dateOnly = /^(\d{4})-(\d{2})-(\d{2})(?:T(?:00:00:00|23:59:59)(?:\.0+)?Z)?$/.exec(input);
 	return dateOnly ? Date.UTC(+dateOnly[1], +dateOnly[2] - 1, +dateOnly[3], 17) : Date.parse(input);
 }
 
@@ -160,6 +165,42 @@ export function mergeSeasonStarts(fallback: readonly string[], data: BakedEvents
 	return [...out].sort((a, b) => a - b);
 }
 
+const slugCache = new WeakMap<BakedEvents, Map<BakedEvent, string>>();
+
+/**
+ * Page slug for every kind=event row. Rows of one run (same name, starts within 3 days: the
+ * ingest can store an event twice from two sources) share a slug. A second run in the same month
+ * (Junkrat's Loot Hunt on July 10 and July 31) gets the day in its slug; the earliest run keeps
+ * the plain `name-month-year` slug, so existing URLs stay put.
+ */
+export function eventSlugs(data: BakedEvents): Map<BakedEvent, string> {
+	const cached = slugCache.get(data);
+	if (cached) return cached;
+	const out = new Map<BakedEvent, string>();
+	const runs = new Map<string, { at: number; slug: string }[]>();
+	const rows = data.events
+		.filter((e) => e.kind === 'event' && e.name && e.ends_at)
+		.map((e) => {
+			const w = eventWindow(e.starts_at, e.ends_at!);
+			return { e, at: w.startsAt ?? w.endsAt };
+		})
+		.filter((r) => !Number.isNaN(r.at))
+		.sort((a, b) => a.at - b.at);
+	for (const { e, at } of rows) {
+		const base = eventSlug(e.name!, at);
+		const list = runs.get(base) ?? [];
+		let run = list.find((r) => Math.abs(r.at - at) <= 3 * DAY);
+		if (!run) {
+			run = { at, slug: list.length ? eventSlug(e.name!, at, true) : base };
+			list.push(run);
+			runs.set(base, list);
+		}
+		out.set(e, run.slug);
+	}
+	slugCache.set(data, out);
+	return out;
+}
+
 export interface ActiveEvent {
 	label: string;
 	/** ms; undefined when D1 has no start (treated as already live). */
@@ -198,7 +239,7 @@ export function activeEvents(
 			endsAt,
 			phase: startsAt !== undefined && startsAt > now ? 'upcoming' : 'live',
 			...(details && { details }),
-			...(e.name && { slug: eventSlug(e.name, startsAt ?? endsAt) })
+			...(e.name && { slug: eventSlugs(data).get(e) })
 		});
 	}
 	if (out.length === 0) {

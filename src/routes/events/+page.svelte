@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { clock } from '../../lib/now.svelte';
 	import { coarse, formatLocal, seasonAt, seasonByIndex, type SeasonRef } from '../../lib/resets';
-	import { eventPages, type EventPage } from '../../lib/event-pages';
+	import { eventPages, eventsHubDescription, type EventPage } from '../../lib/event-pages';
 	import { SEASON_PAGES } from '../../lib/season-pages';
 	import {
 		EVENTS_TITLE,
@@ -17,6 +17,7 @@
 	import { eventTone, eventGlyph, toneStyle, type GlyphName } from '../../lib/tone';
 	import TzSwitch from '#lib/components/TzSwitch.svelte';
 	import CalendarSubscribe from '#lib/components/CalendarSubscribe.svelte';
+	import Freshness from '#lib/components/Freshness.svelte';
 
 	$effect(() => clock.start());
 
@@ -72,6 +73,7 @@
 	};
 
 	const events = eventPages();
+	const description = $derived(eventsHubDescription(events, clock.now, EVENTS_DESCRIPTION));
 	/** Every season with its own page: the archive, the current one and the next announced. */
 	const seasons = SEASON_PAGES.map((p) => ({ ...p, ref: seasonByIndex(p.index) }));
 
@@ -124,11 +126,11 @@
 
 <svelte:head>
 	<title>{EVENTS_TITLE}</title>
-	<meta name="description" content={EVENTS_DESCRIPTION} />
+	<meta name="description" content={description} />
 	<meta property="og:title" content={EVENTS_TITLE} />
-	<meta property="og:description" content={EVENTS_DESCRIPTION} />
+	<meta property="og:description" content={description} />
 	<meta name="twitter:title" content={EVENTS_TITLE} />
-	<meta name="twitter:description" content={EVENTS_DESCRIPTION} />
+	<meta name="twitter:description" content={description} />
 	{@html jsonLdScript(
 		breadcrumbJsonLd([
 			{ name: 'Overwatch Weekly Reset', path: '/' },
@@ -217,6 +219,7 @@
 			</p>
 		{/each}
 
+		<Freshness />
 		<CalendarSubscribe compact />
 	</div>
 </div>

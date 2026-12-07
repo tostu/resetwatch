@@ -99,7 +99,7 @@
 </script>
 
 <!--
-	Desktop: one 5-column grid, brand | RESETS | timer plate | SEASONS | season status.
+	Desktop: one grid, brand | RESETS | timer plate | SEASONS | menu.
 	The <nav> uses display: contents there so its two links sit either side of the plate;
 	on phones it becomes the fixed bottom tab bar.
 -->
@@ -181,25 +181,6 @@
 				>
 			</div>
 		</div>
-	</div>
-
-	<div class="right">
-		<a class="stat" href={resolve('/seasons')}>
-			<svg viewBox="0 0 24 24" class="ico" aria-hidden="true">
-				<path
-					d="M12 2 21 5v7c0 5-4 8.5-9 10-5-1.5-9-5-9-10V5Z"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2.2"
-					stroke-linejoin="round"
-				/>
-				<path d="M7.5 12.5 12 9l4.5 3.5V15L12 11.5 7.5 15Z" fill="currentColor" />
-			</svg>
-			<span class="stat-text">
-				<span class="label stat-cap">SEASON {season.number}</span>
-				<span class="num stat-val">WEEK {season.week}/{season.weeks}</span>
-			</span>
-		</a>
 	</div>
 </header>
 
@@ -563,57 +544,6 @@
 		text-shadow: 0 2px 8px rgb(2 30 70 / 0.6);
 	}
 
-	/* ---------- right: season status ---------- */
-
-	.right {
-		grid-column: 7;
-		grid-row: 1;
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-		padding-right: 16px;
-		min-width: 0;
-	}
-
-	.stat {
-		display: inline-flex;
-		align-items: center;
-		gap: 10px;
-		height: 48px;
-		padding: 0 14px;
-		color: var(--text);
-		text-decoration: none;
-		transition: background-color 120ms ease;
-	}
-
-	.stat:hover {
-		background: rgb(255 255 255 / 0.06);
-	}
-
-	.ico {
-		width: 26px;
-		height: 26px;
-		flex: none;
-		color: var(--cyan);
-	}
-
-	.stat-text {
-		display: flex;
-		flex-direction: column;
-		line-height: 1;
-	}
-
-	.stat-cap {
-		font-size: 12px;
-		color: var(--text-dim);
-	}
-
-	.stat-val {
-		margin-top: 3px;
-		font-size: 19px;
-		white-space: nowrap;
-	}
-
 	.sr-only {
 		position: absolute;
 		width: 1px;
@@ -624,7 +554,7 @@
 		white-space: nowrap;
 	}
 
-	/* Not enough room for everything: drop the wordmark, then the season status. */
+	/* Not enough room for everything: drop the wordmark. */
 	@media (max-width: 1240px) {
 		.word {
 			display: none;
@@ -639,9 +569,6 @@
 			min-width: 140px;
 			padding: 0 20px;
 			font-size: 19px;
-		}
-		.right {
-			visibility: hidden;
 		}
 		.time {
 			font-size: 30px;
@@ -676,8 +603,7 @@
 			background: none;
 		}
 
-		.brand,
-		.right {
+		.brand {
 			display: none;
 		}
 

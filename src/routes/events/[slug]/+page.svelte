@@ -12,7 +12,8 @@
 		endAnswer,
 		startAnswer,
 		endsWithSeason,
-		durationDays
+		durationDays,
+		namesOverwatch
 	} from '../../../lib/event-pages';
 	import { absolute, breadcrumbJsonLd, jsonLdScript, OG_IMAGE } from '../../../lib/seo';
 	import { eventAddOnce, eventIcsPath, googleUrl } from '../../../lib/calendar';
@@ -102,7 +103,7 @@
 				: 'LIVE EVENT'}
 		title={p.name.toUpperCase()}
 		subtitle={phase === 'ended' ? 'EVENT ENDED' : undefined}
-		srPrefix="Overwatch"
+		srPrefix={namesOverwatch(p.name) ? undefined : 'Overwatch'}
 		srSuffix={phase === 'upcoming' ? 'Start Date & Countdown' : 'End Date & Countdown'}
 		ms={phase === 'ended' ? undefined : remaining}
 		msLabel={phase === 'upcoming' ? 'STARTS IN' : 'ENDS IN'}

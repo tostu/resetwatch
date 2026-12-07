@@ -2,13 +2,9 @@
 	import { resolve } from '$app/paths';
 	import { clock } from '../../lib/now.svelte';
 	import { seasonAt, seasonByIndex, formatLocal } from '../../lib/resets';
-	import {
-		SEASONS_TITLE,
-		SEASONS_DESCRIPTION,
-		breadcrumbJsonLd,
-		jsonLdScript
-	} from '../../lib/seo';
-	import { seasonSlug } from '../../lib/season-pages';
+	import { breadcrumbJsonLd, jsonLdScript } from '../../lib/seo';
+	import { seasonSlug, seasonsHubTitle, seasonsHubDescription } from '../../lib/season-pages';
+	import Freshness from '#lib/components/Freshness.svelte';
 	import { googleCalendarUrl, seasonIcsPath, feedSeasons } from '../../lib/calendar';
 	import { displayZone } from '../../lib/timezone.svelte';
 	import TzSwitch from '#lib/components/TzSwitch.svelte';
@@ -22,6 +18,8 @@
 	$effect(() => clock.start());
 
 	const season = $derived(seasonAt(clock.now));
+	const title = $derived(seasonsHubTitle(clock.now));
+	const description = $derived(seasonsHubDescription(clock.now));
 	const remaining = $derived(season.end - clock.now);
 	const weeks = $derived(Array.from({ length: season.weeks }, (_, i) => i + 1));
 	const upcoming = $derived([seasonByIndex(season.index + 1), seasonByIndex(season.index + 2)]);
@@ -41,12 +39,12 @@
 </script>
 
 <svelte:head>
-	<title>{SEASONS_TITLE}</title>
-	<meta name="description" content={SEASONS_DESCRIPTION} />
-	<meta property="og:title" content={SEASONS_TITLE} />
-	<meta property="og:description" content={SEASONS_DESCRIPTION} />
-	<meta name="twitter:title" content={SEASONS_TITLE} />
-	<meta name="twitter:description" content={SEASONS_DESCRIPTION} />
+	<title>{title}</title>
+	<meta name="description" content={description} />
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={description} />
+	<meta name="twitter:title" content={title} />
+	<meta name="twitter:description" content={description} />
 	{@html jsonLdScript(
 		breadcrumbJsonLd([
 			{ name: 'Overwatch Weekly Reset', path: '/' },
@@ -165,6 +163,7 @@
 		{/if}
 
 		<div>
+			<Freshness />
 			<p class="note">
 				Season dates follow press reports of Blizzard's announced schedule. Start dates for 2027
 				seasons are estimates until Blizzard confirms them. Check the

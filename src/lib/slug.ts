@@ -34,7 +34,8 @@ export function slugify(s: string): string {
  * so the month and year of the start (or end, if no start) keep slugs unique and searchable.
  * Times are reset instants (2 PM ET = 18/19 UTC), so the UTC date is the ET date.
  */
-export function eventSlug(name: string, at: number): string {
+export function eventSlug(name: string, at: number, withDay = false): string {
 	const d = new Date(at);
-	return `${slugify(name) || 'event'}-${MONTHS[d.getUTCMonth()]}-${d.getUTCFullYear()}`;
+	const day = withDay ? `-${d.getUTCDate()}` : '';
+	return `${slugify(name) || 'event'}-${MONTHS[d.getUTCMonth()]}${day}-${d.getUTCFullYear()}`;
 }

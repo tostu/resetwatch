@@ -37,11 +37,7 @@ export const HOME_TITLE = 'Overwatch Weekly Reset Countdown & Time | Resetwatch'
 export const HOME_DESCRIPTION =
 	'When is the next Overwatch weekly reset? Live countdown to the Tuesday reset (2 PM ET / 11 AM PT), event end and season end, shown in your local time.';
 
-export const SEASONS_TITLE = 'When Is the Next Overwatch Season? Dates & Countdown | Resetwatch';
-export const SEASONS_DESCRIPTION =
-	'Current Overwatch season countdown, week-by-week progress, and start dates of the next seasons, in your local time.';
-
-export const EVENTS_TITLE = 'Overwatch Events & Seasons: Current & Upcoming Dates | Resetwatch';
+export const EVENTS_TITLE = 'Overwatch Event Countdown: Current & Upcoming Events | Resetwatch';
 export const EVENTS_DESCRIPTION =
 	'Every current and upcoming Overwatch limited-time event and season with live countdowns, start and end dates in your local time, key rewards, and links to the official posts.';
 
